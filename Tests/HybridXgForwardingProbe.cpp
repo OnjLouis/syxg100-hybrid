@@ -260,20 +260,59 @@ bool compareDrumNrpn(const char* wrapperPath, const char* directPath,
     return wrapperHash == directHash;
 }
 
+bool compareResetFreeDrums(const char* wrapperPath, const char* directPath)
+{
+    std::array<vst2::MidiEvent, 7> midi {};
+    EventBatch batch;
+    batch.numEvents = static_cast<std::int32_t>(midi.size());
+    for (std::size_t index = 0; index < midi.size(); ++index)
+        batch.events[index] = reinterpret_cast<vst2::Event*>(&midi[index]);
+    setMessage(midi[0], 0xb9, 32, 0);
+    setMessage(midi[1], 0xc9, 16, 0);
+    setMessage(midi[2], 0xb9, 0, 0);
+    setMessage(midi[3], 0xb9, 91, 0);
+    setMessage(midi[4], 0xb9, 93, 0);
+    setMessage(midi[5], 0x99, 36, 100);
+    setMessage(midi[6], 0x89, 36, 0);
+    midi[6].deltaFrames = 400;
+
+    auto wrapper = openInstance(wrapperPath);
+    auto direct = openInstance(directPath);
+    if (!wrapper.effect || !direct.effect) {
+        closeInstance(wrapper);
+        closeInstance(direct);
+        return false;
+    }
+    const auto wrapperHash = render(wrapper, batch);
+    const auto directHash = render(direct, batch);
+    std::printf("reset-free-drums wrapper=%016llx direct=%016llx equal=%s\n",
+                static_cast<unsigned long long>(wrapperHash),
+                static_cast<unsigned long long>(directHash),
+                wrapperHash == directHash ? "yes" : "no");
+    closeInstance(wrapper);
+    closeInstance(direct);
+    return wrapperHash == directHash;
+}
+
 int main(int argc, char** argv)
 {
     if (argc != 3 && argc != 4) {
         std::fprintf(stderr,
                      "usage: HybridXgForwardingProbe <wrapper.dll> <xg.dll> "
-                     "[--melodic-channel-10-only]\n");
+                     "[--melodic-channel-10-only|--reset-free-drums-only]\n");
         return 2;
     }
     const bool channel10Only = argc == 4
         && std::strcmp(argv[3], "--melodic-channel-10-only") == 0;
-    if (argc == 4 && !channel10Only)
+    const bool resetFreeOnly = argc == 4
+        && std::strcmp(argv[3], "--reset-free-drums-only") == 0;
+    if (argc == 4 && !channel10Only && !resetFreeOnly)
         return 2;
+    if (resetFreeOnly)
+        return compareResetFreeDrums(argv[1], argv[2]) ? 0 : 1;
     bool passed = true;
     if (!channel10Only) {
+        passed &= compareResetFreeDrums(argv[1], argv[2]);
         for (const auto count : { 32u, 64u, 65u, 128u })
             passed &= compareCount(argv[1], argv[2], count);
     }

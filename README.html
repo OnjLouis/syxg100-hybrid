@@ -31,7 +31,12 @@
 <body>
 <main>
   <h1>S-YXG100 Hybrid</h1>
-  <h2>Current package 0.1.8</h2>
+  <h2>Current package 0.1.9</h2>
+  <p>Reset-free MIDI files now keep channel 10 as drums when selecting bank zero.
+  Startup no longer assumes an XG reset has already arrived. Explicit XG resets
+  still permit melodic channel 10; other reset modes, gains and effects are
+  unchanged. This fixes a general startup case, not a filename-specific rule.</p>
+  <h2>Package 0.1.8</h2>
   <p>This update preserves native VL voice edits when a worker first starts
   later in a song. Timeless's closing volume-expression fade no longer
   reverts to breath-controlled timbre or jumps in level. Full-volume gain,
@@ -192,7 +197,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
   program selection. Note, sustain-pedal, and all-notes-off ownership survives
   bank changes in either direction, preventing held XG or VL notes from being
   stranded when a channel changes synthesis engine before release. Channel 10
-  starts in rhythm mode after reset. XG melodic banks release that implicit
+  keeps its GM-style drum default before any system reset, including ordinary
+  bank-zero selections. It also starts in rhythm mode after reset. XG melodic banks release that implicit
   default and bank 127 restores drums; GM1 and GS bank selections preserve the
   channel-10 drum default, with their original bank, program, and drum-note
   layout passed through to S-YXG50 unchanged. GM2 uses bank 120 for rhythm and

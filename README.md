@@ -1,5 +1,13 @@
 # S-YXG100 Hybrid
 
+## Version 0.1.9: Reset-Free MIDI Drums
+
+Files without a GM, GS or XG reset now retain the normal channel-10 drum
+default when sending bank-zero selections. Startup no longer assumes that
+an XG reset has already arrived. Explicit XG resets still permit melodic
+channel 10; explicit part modes, other resets, gains and effects are unchanged.
+The fix applies generally, not only to the reported DirectX diagnostic MIDI.
+
 ## Native Linux Updater 1.2.0
 
 Run `sh ./Update-YamahaHybrids.sh` with its Python script and product/key JSON
@@ -19,7 +27,9 @@ Full-volume gain, master-volume handling, SG and effects are unchanged.
 
 Setup history remains bounded; capacity exhaustion uses the existing current
 voice snapshot fallback. This does not correct a host that omits SysEx.
-The separate Falcosoft-on-Wine fade report remains under investigation.
+The separate Falcosoft fade report was traced to its intentional master-volume
+filtering option. Disable Use Sysex for Volume/Balance for VST output when
+preserving MIDI-file fades; keep file SysEx enabled and restart playback.
 
 ## Version 0.1.7: Master-Volume Fades
 
@@ -135,6 +145,8 @@ S-YXG50. Returning a channel from a VL bank to an ordinary bank clears the VL
 part and forwards the transition to XG. GM1, GM2, GS, and XG system reset
 messages reset the remembered routing state.
 
+Before any system reset is received, GM-style defaults preserve channel 10
+as drums even when a file sends ordinary bank-zero selections.
 Channel 10 retains the normal rhythm default after a reset. In XG mode, a later
 bank MSB changes that implicit mode: melodic banks release channel 10 from
 rhythm operation, while bank 127 selects drums. GM1 and GS bank selections do
